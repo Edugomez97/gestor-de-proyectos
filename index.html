@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TechTickets — Mantenimiento IT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f6f7f8;
+    --bg-tertiary: #f0f1f3;
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --text-tertiary: #9ca3af;
+    --border: rgba(0,0,0,0.08);
+    --border-hover: rgba(0,0,0,0.15);
+    --accent: #1D9E75;
+    --accent-dark: #0F6E56;
+    --accent-light: #E1F5EE;
+    --accent-text: #085041;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  /* ── Layout ── */
+  .app { display: flex; height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 230px;
+    min-width: 230px;
+    background: var(--bg-primary);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+  .sidebar-logo {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: var(--radius-md);
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 18px;
+  }
+  .logo-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .logo-sub { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  .nav-section {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--text-tertiary);
+    padding: 1.1rem 1.25rem 0.4rem;
+  }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 1.25rem;
+    font-size: 13px; font-weight: 400;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .nav-item.active {
+    color: var(--accent-dark);
+    border-left-color: var(--accent);
+    background: var(--accent-light);
+    font-weight: 500;
+  }
+  .nav-item i { font-size: 17px; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--accent);
+    color: white;
+    font-size: 10px; font-weight: 600;
+    min-width: 18px; height: 18px;
+    border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0 5px;
+  }
+
+  .sidebar-bottom {
+    margin-top: auto;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Main ── */
+  .main { flex: 1; overflow: auto; display: flex; flex-direction: column; min-width: 0; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1.5rem;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 20;
+    gap: 12px;
+  }
+  .topbar-title { font-size: 15px; font-weight: 600; color: var(--text-primary); }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+
+  .content { padding: 1.5rem; flex: 1; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent); color: white;
+    border: none; padding: 8px 15px;
+    border-radius: var(--radius-md);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: background 0.15s;
+    font-family: inherit;
+  }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-primary i { font-size: 16px; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; color: var(--text-secondary);
+    border: 1px solid var(--border);
+    padding: 7px 12px; border-radius: var(--radius-md);
+    font-size: 13px; cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .btn-ghost:hover { background: var(--bg-secondary); color: var(--text-primary); border-color: var(--border-hover); }
+  .btn-ghost i { font-size: 15px; }
+
+  .btn-danger {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; color: #dc2626;
+    border: 1px solid rgba(220,38,38,0.2);
+    padding: 7px 12px; border-radius: var(--radius-md);
+    font-size: 13px; cursor: pointer;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .btn-danger:hover { background: #fef2f2; }
+
+  /* ── Stats ── */
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .stat-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .stat-label i { font-size: 14px; }
+  .stat-value { font-size: 26px; font-weight: 600; color: var(--text-primary); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--text-tertiary); margin-top: 5px; }
+
+  /* ── Section card ── */
+  .section-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+  }
+  .section-header {
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .section-header-title { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+
+  /* ── Filters ── */
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-chip {
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 11px; border-radius: 20px;
+    font-size: 12px; cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+    color: var(--text-secondary);
+    transition: all 0.15s; user-select: none;
+  }
+  .filter-chip strong { font-weight: 600; }
+  .filter-chip.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); font-weight: 500; }
+  .filter-chip:hover:not(.active) { background: var(--bg-primary); border-color: var(--border-hover); }
+
+  /* ── Ticket rows ── */
+  .tickets-list {}
+  .ticket-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 1.25rem;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: background 0.1s;
+  }
+  .ticket-row:last-child { border-bottom: none; }
+  .ticket-row:hover { background: var(--bg-secondary); }
+
+  .priority-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .p-alta { background: #ef4444; }
+  .p-media { background: #f59e0b; }
+  .p-baja { background: #22c55e; }
+
+  .ticket-id { font-size: 11px; font-weight: 600; color: var(--text-tertiary); min-width: 52px; }
+  .ticket-info { flex: 1; min-width: 0; }
+  .ticket-title { font-size: 13px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticket-meta { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+
+  .tipo-badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 4px;
+    background: var(--bg-secondary); color: var(--text-secondary);
+    border: 1px solid var(--border); white-space: nowrap;
+    max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  .ticket-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .ticket-date { font-size: 11px; color: var(--text-tertiary); white-space: nowrap; }
+
+  .status-pill {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 500; white-space: nowrap;
+  }
+  .s-nuevo    { background: #eff6ff; color: #1d4ed8; }
+  .s-proceso  { background: #fffbeb; color: #b45309; }
+  .s-espera   { background: #fdf4ff; color: #7e22ce; }
+  .s-resuelto { background: #f0fdf4; color: #15803d; }
+  .s-cerrado  { background: var(--bg-secondary); color: var(--text-secondary); }
+
+  /* ── Empty ── */
+  .empty-state { text-align: center; padding: 3.5rem 1rem; color: var(--text-secondary); font-size: 13px; }
+  .empty-state i { font-size: 40px; display: block; margin-bottom: 0.75rem; color: var(--text-tertiary); }
+  .empty-state strong { display: block; color: var(--text-primary); font-size: 14px; margin-bottom: 4px; }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45); z-index: 200;
+    align-items: flex-start; justify-content: center;
+    padding: 40px 16px;
+    overflow-y: auto;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border);
+    width: 560px; max-width: 100%;
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    color: var(--text-secondary); font-size: 20px;
+    display: flex; padding: 4px; border-radius: var(--radius-md);
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--bg-secondary); }
+  .modal-body { padding: 1.25rem; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-label { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; font-size: 13px; padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: auto;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  }
+  .form-textarea { resize: vertical; min-height: 80px; }
+
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Side panel ── */
+  .view-panel {
+    display: none;
+    position: fixed; top: 0; right: 0; bottom: 0;
+    width: 400px; max-width: 96vw;
+    background: var(--bg-primary);
+    border-left: 1px solid var(--border);
+    box-shadow: -4px 0 24px rgba(0,0,0,0.08);
+    z-index: 100;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .view-panel.open { display: flex; }
+  .panel-header {
+    display: flex; align-items: center; gap: 8px;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+    background: var(--bg-primary);
+  }
+  .panel-id { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .panel-scroll { overflow-y: auto; flex: 1; }
+  .panel-body { padding: 1.25rem; }
+
+  .detail-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 12px; }
+  .detail-key { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .detail-val { font-size: 13px; color: var(--text-primary); font-weight: 500; text-align: right; word-break: break-word; }
+  .detail-section { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
+  .detail-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 8px; }
+  .notas-box {
+    background: var(--bg-secondary); border-radius: var(--radius-md);
+    padding: 10px 12px; font-size: 13px; color: var(--text-primary);
+    line-height: 1.6; border: 1px solid var(--border);
+  }
+
+  .panel-actions {
+    padding: 1rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 6px;
+    background: var(--bg-primary);
+    flex-shrink: 0;
+  }
+  .panel-actions-label { width: 100%; font-size: 11px; color: var(--text-tertiary); font-weight: 500; }
+
+  /* ── Servicios cards ── */
+  .servicios-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 12px; }
+  .servicio-card {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .servicio-card:hover { border-color: var(--border-hover); box-shadow: var(--shadow-md); }
+  .serv-cat-badge {
+    display: inline-block;
+    font-size: 10px; font-weight: 600;
+    background: var(--accent-light); color: var(--accent-text);
+    padding: 2px 8px; border-radius: 4px;
+    margin-bottom: 8px;
+  }
+  .serv-name { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 6px; }
+  .serv-desc { font-size: 12px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 10px; }
+  .serv-meta { display: flex; gap: 12px; font-size: 12px; flex-wrap: wrap; }
+  .serv-meta-item { display: flex; align-items: center; gap: 4px; color: var(--text-secondary); }
+  .serv-meta-item.precio { color: var(--accent-dark); font-weight: 600; }
+  .serv-actions { display: flex; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+  /* ── Ticket title block ── */
+  .panel-ticket-title { font-size: 16px; font-weight: 600; color: var(--text-primary); margin-bottom: 10px; line-height: 1.4; }
+  .panel-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-row { grid-template-columns: 1fr; }
+    .sidebar { width: 60px; min-width: 60px; }
+    .sidebar .nav-item span, .sidebar .logo-title, .sidebar .logo-sub, .sidebar .nav-section, .nav-badge { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .sidebar-logo { padding: 1rem; }
+    .logo-wrap { justify-content: center; }
+    .view-panel { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-wrap">
+        <div class="logo-icon"><i class="ti ti-server-cog"></i></div>
+        <div>
+          <div class="logo-title">TechTickets</div>
+          <div class="logo-sub">Mantenimiento IT</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-section">Panel</div>
+    <div class="nav-item active" onclick="setView('dashboard')" id="nav-dashboard">
+      <i class="ti ti-layout-dashboard"></i> <span>Inicio</span>
+    </div>
+    <div class="nav-item" onclick="setView('tickets')" id="nav-tickets">
+      <i class="ti ti-ticket"></i> <span>Tickets</span>
+      <span class="nav-badge" id="badge-open">0</span>
+    </div>
+
+    <div class="nav-section">Servicios</div>
+    <div class="nav-item" onclick="setView('servicios')" id="nav-servicios">
+      <i class="ti ti-tool"></i> <span>Catálogo</span>
+    </div>
+
+    <div class="sidebar-bottom">
+      <button class="btn-primary" style="width:100%; justify-content:center;" onclick="abrirNuevoTicket()">
+        <i class="ti ti-plus"></i> <span>Nuevo ticket</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main" id="main-content"></div>
+</div>
+
+<!-- Modal: Ticket -->
+<div class="modal-overlay" id="modal-ticket">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-titulo">Nuevo ticket de servicio</span>
+      <button class="modal-close" onclick="cerrarModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Cliente / Empresa *</label>
+          <input type="text" class="form-input" id="f-cliente" placeholder="Ej. Empresa ABC">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contacto</label>
+          <input type="text" class="form-input" id="f-contacto" placeholder="Nombre del contacto">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Teléfono / Email</label>
+          <input type="text" class="form-input" id="f-telefono" placeholder="Tel. o correo electrónico">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de equipo</label>
+          <select class="form-select" id="f-tipo-equipo">
+            <option value="">Seleccionar...</option>
+            <option>PC de escritorio</option>
+            <option>Laptop</option>
+            <option>Servidor físico</option>
+            <option>Servidor virtual</option>
+            <option>NAS / Storage</option>
+            <option>Switch / Router</option>
+            <option>Impresora</option>
+            <option>Otro</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Título del problema *</label>
+        <input type="text" class="form-input" id="f-titulo" placeholder="Breve descripción del problema">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Servicio a realizar</label>
+          <select class="form-select" id="f-servicio">
+            <option value="">Seleccionar servicio...</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Prioridad</label>
+          <select class="form-select" id="f-prioridad">
+            <option value="Baja">Baja</option>
+            <option value="Media" selected>Media</option>
+            <option value="Alta">Alta</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción detallada</label>
+        <textarea class="form-textarea" id="f-descripcion" placeholder="Describe el problema, síntomas, historial de fallas, acciones previas realizadas..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Número de serie / Modelo</label>
+          <input type="text" class="form-input" id="f-serial" placeholder="Modelo o S/N del equipo">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ubicación</label>
+          <input type="text" class="form-input" id="f-ubicacion" placeholder="Dirección o área">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarTicket()"><i class="ti ti-check"></i> Crear ticket</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Servicio -->
+<div class="modal-overlay" id="modal-servicio">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-serv-titulo">Agregar servicio</span>
+      <button class="modal-close" onclick="cerrarModalServicio()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nombre del servicio *</label>
+        <input type="text" class="form-input" id="fs-nombre" placeholder="Ej. Limpieza y mantenimiento preventivo">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Categoría</label>
+          <select class="form-select" id="fs-categoria">
+            <option>Mantenimiento preventivo</option>
+            <option>Mantenimiento correctivo</option>
+            <option>Instalación</option>
+            <option>Configuración</option>
+            <option>Soporte remoto</option>
+            <option>Redes</option>
+            <option>Servidores</option>
+            <option>Respaldo y recuperación</option>
+            <option>Seguridad</option>
+            <option>Otro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tiempo estimado (horas)</label>
+          <input type="number" class="form-input" id="fs-tiempo" placeholder="Ej. 2" min="0.5" step="0.5">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Precio base ($)</label>
+          <input type="number" class="form-input" id="fs-precio" placeholder="Ej. 500" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Garantía (días)</label>
+          <input type="number" class="form-input" id="fs-garantia" placeholder="Ej. 30" min="0">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Descripción del servicio</label>
+        <textarea class="form-textarea" id="fs-desc" placeholder="¿Qué incluye este servicio? Detalla alcance, materiales, etc."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="cerrarModalServicio()">Cancelar</button>
+      <button class="btn-primary" onclick="guardarServicio()"><i class="ti ti-check"></i> <span id="btn-serv-txt">Agregar servicio</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Side Panel: Detalle ticket -->
+<div class="view-panel" id="panel-ticket">
+  <div class="panel-header">
+    <button class="btn-ghost" style="padding:6px 8px;" onclick="cerrarPanel()"><i class="ti ti-arrow-left"></i></button>
+    <span class="panel-id" id="panel-id"></span>
+    <div style="margin-left:auto; display:flex; gap:6px;">
+      <button class="btn-ghost" style="padding:6px 10px; font-size:12px;" onclick="editarTicketActual()">
+        <i class="ti ti-edit"></i> Editar
+      </button>
+      <button class="btn-danger" style="padding:6px 10px; font-size:12px;" onclick="eliminarTicketActual()">
+        <i class="ti ti-trash"></i>
+      </button>
+    </div>
+  </div>
+  <div class="panel-scroll">
+    <div class="panel-body" id="panel-body"></div>
+  </div>
+  <div class="panel-actions" id="panel-actions"></div>
+</div>
+
+<script>
+  // ── State ──
+  let tickets = [];
+  let servicios = [
+    { id: 1, nombre: "Limpieza y mantenimiento preventivo", categoria: "Mantenimiento preventivo", tiempo: 2, precio: 350, garantia: 30, desc: "Limpieza interna de componentes, revisión de temperatura, actualización de drivers y sistema operativo." },
+    { id: 2, nombre: "Diagnóstico de falla de hardware/software", categoria: "Mantenimiento correctivo", tiempo: 1, precio: 200, garantia: 0, desc: "Diagnóstico completo de hardware y software para identificar la causa raíz del problema reportado." },
+    { id: 3, nombre: "Instalación y configuración de servidor", categoria: "Servidores", tiempo: 4, precio: 1200, garantia: 90, desc: "Instalación de sistema operativo servidor, configuración de roles, Active Directory, DHCP y DNS." },
+    { id: 4, nombre: "Respaldo y recuperación de datos", categoria: "Respaldo y recuperación", tiempo: 3, precio: 800, garantia: 30, desc: "Recuperación de información perdida, configuración de respaldos automáticos en la nube o locales." },
+    { id: 5, nombre: "Configuración de red y firewall", categoria: "Redes", tiempo: 3, precio: 900, garantia: 60, desc: "Configuración de switch, router, VLANs, firewall y políticas de acceso a red." },
+  ];
+  let nextId = 1001;
+  let ticketEditId = null;
+  let servicioEditId = null;
+  let filtroActual = 'todos';
+  let vistaActual = 'dashboard';
+  let panelTicketId = null;
+
+  // ── Navigation ──
+  function setView(v) {
+    vistaActual = v;
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    const nav = document.getElementById('nav-' + v);
+    if (nav) nav.classList.add('active');
+    cerrarPanel();
+    renderMain();
+  }
+
+  function renderMain() {
+    const c = document.getElementById('main-content');
+    if (vistaActual === 'dashboard') c.innerHTML = renderDashboard();
+    else if (vistaActual === 'tickets') c.innerHTML = renderTickets();
+    else if (vistaActual === 'servicios') c.innerHTML = renderServicios();
+    actualizarBadge();
+  }
+
+  function actualizarBadge() {
+    const n = tickets.filter(t => t.estado !== 'Cerrado' && t.estado !== 'Resuelto').length;
+    document.getElementById('badge-open').textContent = n;
+  }
+
+  // ── Dashboard ──
+  function renderDashboard() {
+    const total = tickets.length;
+    const nuevos = tickets.filter(t => t.estado === 'Nuevo').length;
+    const proceso = tickets.filter(t => t.estado === 'En proceso').length;
+    const resueltos = tickets.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado').length;
+    const recientes = [...tickets].sort((a,b) => b.id - a.id).slice(0, 6);
+
+    return `
+    <div class="topbar">
+      <span class="topbar-title">Panel de inicio</span>
+      <div class="topbar-actions">
+        <button class="btn-primary" onclick="abrirNuevoTicket()"><i class="ti ti-plus"></i> Nuevo ticket</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label"><i class="ti ti-ticket"></i> Total tickets</div>
+          <div class="stat-value">${total}</div>
+          <div class="stat-sub">Todos los registros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="color:#1d4ed8"><i class="ti ti-inbox"></i> Nuevos</div>
+          <div class="stat-value" style="color:#1d4ed8">${nuevos}</div>
+          <div class="stat-sub">Pendientes de atender</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="color:#b45309"><i class="ti ti-loader"></i> En proceso</div>
+          <div class="stat-value" style="color:#b45309">${proceso}</div>
+          <div class="stat-sub">Trabajando ahora</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label" style="color:#15803d"><i class="ti ti-check"></i> Resueltos</div>
+          <div class="stat-value" style="color:#15803d">${resueltos}</div>
+          <div class="stat-sub">Completados</div>
+        </div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-header">
+          <span class="section-header-title">Tickets recientes</span>
+          <button class="btn-ghost" style="font-size:12px; padding:6px 10px;" onclick="setView('tickets')">
+            Ver todos <i class="ti ti-arrow-right"></i>
+          </button>
+        </div>
+        <div class="tickets-list">
+          ${recientes.length === 0
+            ? `<div class="empty-state"><i class="ti ti-ticket"></i><strong>Sin tickets aún</strong>Crea el primero con el botón "Nuevo ticket".</div>`
+            : recientes.map(t => ticketRow(t)).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ── Tickets list ──
+  function renderTickets() {
+    const filtrados = filtroActual === 'todos' ? tickets
+      : filtroActual === 'nuevos'    ? tickets.filter(t => t.estado === 'Nuevo')
+      : filtroActual === 'proceso'   ? tickets.filter(t => t.estado === 'En proceso')
+      : filtroActual === 'espera'    ? tickets.filter(t => t.estado === 'En espera')
+      : filtroActual === 'resueltos' ? tickets.filter(t => t.estado === 'Resuelto' || t.estado === 'Cerrado')
+      : tickets;
+
+    const chips = [
+      ['todos',    'Todos',       tickets.length],
+      ['nuevos',   'Nuevos',      tickets.filter(t=>t.estado==='Nuevo').length],
+      ['proceso',  'En proceso',  tickets.filter(t=>t.estado==='En proceso').length],
+      ['espera',   'En espera',   tickets.filter(t=>t.estado==='En espera').length],
+      ['resueltos','Resueltos',   tickets.filter(t=>t.estado==='Resuelto'||t.estado==='Cerrado').length],
+    ];
+
+    return `
+    <div class="topbar">
+      <span class="topbar-title">Tickets de servicio</span>
+      <div class="topbar-actions">
+        <button class="btn-primary" onclick="abrirNuevoTicket()"><i class="ti ti-plus"></i> Nuevo ticket</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="filters">
+            ${chips.map(([k,l,c]) => `
+              <div class="filter-chip ${filtroActual===k?'active':''}" onclick="cambiarFiltro('${k}')">
+                ${l} <strong>${c}</strong>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div class="tickets-list">
+          ${filtrados.length === 0
+            ? `<div class="empty-state"><i class="ti ti-ticket"></i><strong>Sin tickets</strong>No hay tickets en esta categoría.</div>`
+            : [...filtrados].sort((a,b)=>b.id-a.id).map(t => ticketRow(t)).join('')}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  // ── Servicios ──
+  function renderServicios() {
+    return `
+    <div class="topbar">
+      <span class="topbar-title">Catálogo de servicios</span>
+      <div class="topbar-actions">
+        <button class="btn-primary" onclick="abrirNuevoServicio()"><i class="ti ti-plus"></i> Agregar servicio</button>
+      </div>
+    </div>
+    <div class="content">
+      <div class="servicios-grid">
+        ${servicios.map(s => `
+          <div class="servicio-card">
+            <div class="serv-cat-badge">${s.categoria}</div>
+            <div class="serv-name">${s.nombre}</div>
+            <div class="serv-desc">${s.desc || ''}</div>
+            <div class="serv-meta">
+              <span class="serv-meta-item precio"><i class="ti ti-currency-dollar" style="font-size:14px;"></i> $${Number(s.precio).toLocaleString('es-MX')}</span>
+              <span class="serv-meta-item"><i class="ti ti-clock" style="font-size:14px;"></i> ${s.tiempo}h</span>
+              ${s.garantia ? `<span class="serv-meta-item"><i class="ti ti-shield-check" style="font-size:14px;"></i> ${s.garantia} días</span>` : ''}
+            </div>
+            <div class="serv-actions">
+              <button class="btn-ghost" style="font-size:12px; padding:5px 10px;" onclick="editarServicio(${s.id})"><i class="ti ti-edit"></i> Editar</button>
+              <button class="btn-danger" style="font-size:12px; padding:5px 10px;" onclick="eliminarServicio(${s.id})"><i class="ti ti-trash"></i> Eliminar</button>
+            </div>
+          </div>`).join('')}
+        ${servicios.length === 0
+          ? `<div class="empty-state" style="grid-column:1/-1"><i class="ti ti-tool"></i><strong>Sin servicios</strong>Agrega tu primer servicio al catálogo.</div>`
+          : ''}
+      </div>
+    </div>`;
+  }
+
+  // ── Ticket row ──
+  function ticketRow(t) {
+    const sc = { 'Nuevo':'s-nuevo','En proceso':'s-proceso','En espera':'s-espera','Resuelto':'s-resuelto','Cerrado':'s-cerrado' }[t.estado] || 's-nuevo';
+    const pc = { 'Alta':'p-alta','Media':'p-media','Baja':'p-baja' }[t.prioridad] || 'p-media';
+    return `<div class="ticket-row" onclick="verTicket(${t.id})">
+      <div class="priority-dot ${pc}"></div>
+      <div class="ticket-id">#${t.id}</div>
+      <div class="ticket-info">
+        <div class="ticket-title">${t.titulo}</div>
+        <div class="ticket-meta">${t.cliente}${t.tipoEquipo ? ' · ' + t.tipoEquipo : ''}</div>
+      </div>
+      <span class="tipo-badge">${t.servicio || '—'}</span>
+      <div class="ticket-right">
+        <span class="status-pill ${sc}">${t.estado}</span>
+        <span class="ticket-date">${t.fecha}</span>
+      </div>
+    </div>`;
+  }
+
+  function cambiarFiltro(f) {
+    filtroActual = f;
+    renderMain();
+  }
+
+  // ── Ticket modal ──
+  function abrirNuevoTicket() {
+    ticketEditId = null;
+    document.getElementById('modal-titulo').textContent = 'Nuevo ticket de servicio';
+    document.getElementById('btn-guardar-ticket') && (document.getElementById('btn-guardar-ticket').textContent = 'Crear ticket');
+    ['f-cliente','f-contacto','f-telefono','f-titulo','f-descripcion','f-serial','f-ubicacion'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('f-tipo-equipo').value = '';
+    document.getElementById('f-prioridad').value = 'Media';
+    poblarSelectServicios('');
+    document.getElementById('modal-ticket').classList.add('open');
+  }
+
+  function poblarSelectServicios(selected) {
+    const sel = document.getElementById('f-servicio');
+    sel.innerHTML = '<option value="">Seleccionar servicio...</option>' +
+      servicios.map(s => `<option value="${s.nombre}" ${s.nombre === selected ? 'selected' : ''}>${s.nombre}</option>`).join('');
+  }
+
+  function cerrarModal() {
+    document.getElementById('modal-ticket').classList.remove('open');
+  }
+
+  function guardarTicket() {
+    const titulo = document.getElementById('f-titulo').value.trim();
+    const cliente = document.getElementById('f-cliente').value.trim();
+    if (!titulo) { alert('El título del problema es obligatorio.'); return; }
+    if (!cliente) { alert('El nombre del cliente es obligatorio.'); return; }
+
+    const hoy = new Date();
+    const fecha = hoy.toLocaleDateString('es-MX', { day:'2-digit', month:'short', year:'numeric' });
+    const data = {
+      titulo, cliente,
+      contacto: document.getElementById('f-contacto').value.trim(),
+      telefono: document.getElementById('f-telefono').value.trim(),
+      tipoEquipo: document.getElementById('f-tipo-equipo').value,
+      servicio: document.getElementById('f-servicio').value,
+      prioridad: document.getElementById('f-prioridad').value,
+      descripcion: document.getElementById('f-descripcion').value.trim(),
+      serial: document.getElementById('f-serial').value.trim(),
+      ubicacion: document.getElementById('f-ubicacion').value.trim(),
+    };
+
+    if (ticketEditId !== null) {
+      const idx = tickets.findIndex(t => t.id === ticketEditId);
+      if (idx >= 0) tickets[idx] = { ...tickets[idx], ...data };
+    } else {
+      tickets.push({ id: nextId++, ...data, estado: 'Nuevo', fecha });
+    }
+    cerrarModal();
+    renderMain();
+    if (ticketEditId !== null) verTicket(ticketEditId);
+  }
+
+  // ── Panel ──
+  function verTicket(id) {
+    const t = tickets.find(t => t.id === id);
+    if (!t) return;
+    panelTicketId = id;
+    document.getElementById('panel-id').textContent = 'Ticket #' + t.id;
+
+    const sc = { 'Nuevo':'s-nuevo','En proceso':'s-proceso','En espera':'s-espera','Resuelto':'s-resuelto','Cerrado':'s-cerrado' }[t.estado] || 's-nuevo';
+    const prioColors = { 'Alta':'#ef4444','Media':'#f59e0b','Baja':'#22c55e' };
+    const pc = prioColors[t.prioridad] || '#888';
+
+    document.getElementById('panel-body').innerHTML = `
+      <div class="panel-ticket-title">${t.titulo}</div>
+      <div class="panel-badges">
+        <span class="status-pill ${sc}">${t.estado}</span>
+        <span style="font-size:11px; font-weight:600; color:${pc}; display:flex; align-items:center; gap:4px;">
+          <span style="width:6px;height:6px;border-radius:50%;background:${pc};display:inline-block;"></span> Prioridad ${t.prioridad}
+        </span>
+      </div>
+      <div class="detail-row"><span class="detail-key">Cliente</span><span class="detail-val">${t.cliente}</span></div>
+      ${t.contacto?`<div class="detail-row"><span class="detail-key">Contacto</span><span class="detail-val">${t.contacto}</span></div>`:''}
+      ${t.telefono?`<div class="detail-row"><span class="detail-key">Tel / Email</span><span class="detail-val">${t.telefono}</span></div>`:''}
+      ${t.tipoEquipo?`<div class="detail-row"><span class="detail-key">Tipo de equipo</span><span class="detail-val">${t.tipoEquipo}</span></div>`:''}
+      ${t.serial?`<div class="detail-row"><span class="detail-key">Modelo / S/N</span><span class="detail-val">${t.serial}</span></div>`:''}
+      ${t.ubicacion?`<div class="detail-row"><span class="detail-key">Ubicación</span><span class="detail-val">${t.ubicacion}</span></div>`:''}
+      ${t.servicio?`<div class="detail-row"><span class="detail-key">Servicio</span><span class="detail-val">${t.servicio}</span></div>`:''}
+      <div class="detail-row"><span class="detail-key">Fecha</span><span class="detail-val">${t.fecha}</span></div>
+      ${t.descripcion?`
+        <div class="detail-section">
+          <div class="detail-section-title">Descripción del problema</div>
+          <div class="notas-box">${t.descripcion}</div>
+        </div>`:''} `;
+
+    const estados = ['Nuevo','En proceso','En espera','Resuelto','Cerrado'].filter(e => e !== t.estado);
+    document.getElementById('panel-actions').innerHTML = `
+      <span class="panel-actions-label">Cambiar estado:</span>
+      ${estados.map(e => `<button class="btn-ghost" style="font-size:12px; padding:6px 10px;" onclick="cambiarEstado(${t.id},'${e}')">${e}</button>`).join('')}
+    `;
+
+    document.getElementById('panel-ticket').classList.add('open');
+  }
+
+  function cerrarPanel() {
+    document.getElementById('panel-ticket').classList.remove('open');
+    panelTicketId = null;
+  }
+
+  function cambiarEstado(id, estado) {
+    const t = tickets.find(t => t.id === id);
+    if (t) { t.estado = estado; renderMain(); verTicket(id); }
+  }
+
+  function editarTicketActual() {
+    const id = panelTicketId;
+    const t = tickets.find(t => t.id === id);
+    if (!t) return;
+    ticketEditId = id;
+    document.getElementById('modal-titulo').textContent = 'Editar ticket #' + id;
+    document.getElementById('f-cliente').value = t.cliente || '';
+    document.getElementById('f-contacto').value = t.contacto || '';
+    document.getElementById('f-telefono').value = t.telefono || '';
+    document.getElementById('f-titulo').value = t.titulo || '';
+    document.getElementById('f-descripcion').value = t.descripcion || '';
+    document.getElementById('f-serial').value = t.serial || '';
+    document.getElementById('f-ubicacion').value = t.ubicacion || '';
+    document.getElementById('f-prioridad').value = t.prioridad || 'Media';
+    document.getElementById('f-tipo-equipo').value = t.tipoEquipo || '';
+    poblarSelectServicios(t.servicio || '');
+    cerrarPanel();
+    document.getElementById('modal-ticket').classList.add('open');
+  }
+
+  function eliminarTicketActual() {
+    const id = panelTicketId;
+    if (!confirm('¿Eliminar el ticket #' + id + '? Esta acción no se puede deshacer.')) return;
+    tickets = tickets.filter(t => t.id !== id);
+    cerrarPanel();
+    renderMain();
+  }
+
+  // ── Servicios modal ──
+  function abrirNuevoServicio() {
+    servicioEditId = null;
+    document.getElementById('modal-serv-titulo').textContent = 'Agregar servicio';
+    document.getElementById('btn-serv-txt').textContent = 'Agregar servicio';
+    ['fs-nombre','fs-tiempo','fs-precio','fs-garantia','fs-desc'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('fs-categoria').selectedIndex = 0;
+    document.getElementById('modal-servicio').classList.add('open');
+  }
+
+  function cerrarModalServicio() {
+    document.getElementById('modal-servicio').classList.remove('open');
+  }
+
+  function guardarServicio() {
+    const nombre = document.getElementById('fs-nombre').value.trim();
+    if (!nombre) { alert('El nombre del servicio es obligatorio.'); return; }
+    const data = {
+      nombre,
+      categoria: document.getElementById('fs-categoria').value,
+      tiempo: parseFloat(document.getElementById('fs-tiempo').value) || 1,
+      precio: parseFloat(document.getElementById('fs-precio').value) || 0,
+      garantia: parseInt(document.getElementById('fs-garantia').value) || 0,
+      desc: document.getElementById('fs-desc').value.trim(),
+    };
+    if (servicioEditId !== null) {
+      const idx = servicios.findIndex(s => s.id === servicioEditId);
+      if (idx >= 0) servicios[idx] = { ...servicios[idx], ...data };
+    } else {
+      servicios.push({ id: Date.now(), ...data });
+    }
+    cerrarModalServicio();
+    renderMain();
+  }
+
+  function editarServicio(id) {
+    const s = servicios.find(s => s.id === id);
+    if (!s) return;
+    servicioEditId = id;
+    document.getElementById('modal-serv-titulo').textContent = 'Editar servicio';
+    document.getElementById('btn-serv-txt').textContent = 'Guardar cambios';
+    document.getElementById('fs-nombre').value = s.nombre;
+    document.getElementById('fs-categoria').value = s.categoria;
+    document.getElementById('fs-tiempo').value = s.tiempo;
+    document.getElementById('fs-precio').value = s.precio;
+    document.getElementById('fs-garantia').value = s.garantia;
+    document.getElementById('fs-desc').value = s.desc || '';
+    document.getElementById('modal-servicio').classList.add('open');
+  }
+
+  function eliminarServicio(id) {
+    const s = servicios.find(s => s.id === id);
+    if (!confirm('¿Eliminar el servicio "' + (s ? s.nombre : id) + '"?')) return;
+    servicios = servicios.filter(s => s.id !== id);
+    renderMain();
+  }
+
+  // ── Init ──
+  renderMain();
+</script>
+</body>
+</html>
